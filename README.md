@@ -4,11 +4,11 @@
 
 ## 离线试玩
 
-**[下载单文件试玩版](https://github.com/cpxzys/glimmer-starweave/raw/refs/heads/main/Starweave-Offline.html)**
+**[下载单文件试玩版 · v1.0.0 · 332 KB](https://github.com/cpxzys/glimmer-starweave/releases/download/v1.0.0/Starweave-Offline.html)**　[查看版本说明](https://github.com/cpxzys/glimmer-starweave/releases/tag/v1.0.0)
 
-下载后，双击 `Starweave-Offline.html` 用新版 Chrome 或 Edge 打开。所有计算和绘制都在本机完成，断网可玩，无需安装或启动服务器。如果 GitHub 打开文件预览，点文件工具栏中的 **Download raw file**。
+下载后，双击 `Starweave-Offline.html` 用新版 Chrome 或 Edge 打开。所有计算和绘制都在本机完成，断网可玩，无需安装或启动服务器。
 
-给朋友试玩时只发送这个 HTML。仓库中另有可读源码。发行版经过压缩，拿到文件的人仍可以分析本地程序。
+仓库和下载链接仅对有权限的账号开放。给朋友试玩时只发下载好的 HTML，朋友无需登录。源码压缩包中有可读的开发文件，请留作开发使用。离线版经过压缩，拿到文件的人仍可以分析本地程序。
 
 ### 第一局
 
