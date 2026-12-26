@@ -1,0 +1,13 @@
+{
+  "name": "glimmer-starweave",
+  "version": "1.0.0",
+  "private": true,
+  "description": "微光之境 · 星织，单文件离线试玩版",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}
