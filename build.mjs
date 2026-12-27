@@ -9,10 +9,20 @@ const check = process.argv.includes('--check');
 const root = new URL('.', import.meta.url);
 const filename = dev ? 'Starweave-Dev.html' : 'Starweave-Offline.html';
 const output = new URL('dist/' + filename, root);
-const source = (await readFile(new URL('Starweave.source.html', root),'utf8')).replaceAll('\r\n','\n');
+const read = name => readFile(new URL(name, root), 'utf8');
+const [template, markup, appearance, ...combat] = await Promise.all([
+  'Starweave.source.html', 'tide.html', 'tide.css', 'resonance.js', 'glyphs.js', 'talents.js', 'realms.js', 'fields.js', 'landscape.js', 'devices.js', 'bestiary.js', 'insignia.js', 'radiance.js', 'echoes.js', 'weaving.js', 'spells.js', 'omens.js', 'bulwark.js', 'onslaught.js', 'lettering.js', 'codex.js', 'draft.js', 'tide.js'
+].map(read));
+const names = combat.flatMap(s => Array.from(s.matchAll(/^function (\w+)/gm), m => m[1]));
+assert.equal(new Set(names).size, names.length, '试炼模块函数重名');
+const source = template.replaceAll('\r\n','\n')
+  .replace('</style>', () => appearance+'\n</style>')
+  .replace('</main>', () => markup+'\n</main>')
+  .replace('startPilot();', () => 'const tide=(()=>{\n'+combat.join('\n')+'\n})();\nstartPilot();');
 const css = source.match(/<style>([\s\S]+?)<\/style>/)[1];
 const js = source.match(/<script>([\s\S]+?)<\/script>/)[1];
 const files = [
+  ...Array.from({length:4},(_,i)=>['atlas'+i+'.png','duel'+i+'.mp3']).flat(),
   'stone.webp','shiver.mp3','chink.mp3','sparks.mp3','slam.mp3',
   'mill.webp','idol.webp','hart.webp','bloom.webp','mine.mp3','hart.mp3','bloom.mp3','air.mp3',
   'tidewell.webp','tidevault.webp','tidethrone.webp','tidelily.webp','tide.mp3','abyss.mp3','pearl.mp3','drip.mp3',
@@ -49,7 +59,7 @@ const policy = [
 // 压缩实现可能随 Node.js 版本变化，核对解压后的脚本和完整页面。
 const current = check ? await readFile(output, 'utf8') : '';
 const packed = check
-  ? current.match(/<script id="bundle" type="application\/octet-stream">([A-Za-z0-9+/=]+)<\/script>/)[1]
+  && !dev ? current.match(/<script id="bundle" type="application\/octet-stream">([A-Za-z0-9+/=]+)<\/script>/)[1]
   : gzipSync(game,{level:9}).toString('base64');
 assert.ok(gunzipSync(Buffer.from(packed,'base64')).toString('utf8') === game, '脚本内容不一致');
 const app = dev ? '<script>'+game+'</script>' :

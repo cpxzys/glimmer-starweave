@@ -1,0 +1,38 @@
+<section id="tideHUD" hidden aria-label="万象法潮">
+ <div id="tSpells" aria-label="切换法杖"></div>
+ <div id="tActive"><strong id="tName"></strong><span id="tDesc"></span></div>
+ <section id="tCenter"><div id="tRoute"></div><div id="tWaves"></div><div id="tEnemy"></div></section>
+ <div id="tLife">
+  <div class="tMeter"><i></i><div><b></b></div><span></span></div>
+  <div class="tMeter"><i></i><div><b></b></div><span></span></div>
+  <div class="tMeter"><i></i><div><b></b></div><span></span></div>
+ </div>
+ <div id="tStreak"></div>
+ <div id="tRelics"></div>
+ <div id="tFooter">
+  <div id="tMode"></div>
+  <div id="tSignals"></div>
+  <div id="tTools">
+   <button id="tBook">法印 E</button>
+   <button id="tSound" title="声音" aria-label="开关音效"></button>
+   <button id="tPause" title="暂停与玩法" aria-label="暂停与玩法"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg><span>Esc</span></button>
+  </div>
+ </div>
+ <div id="tOptions" hidden>
+  <div class="tSegment"><span>同级 Q</span><div id="tRanks"></div></div>
+  <div class="tSegment"><span>敌阶 F</span><div id="tBands"></div></div>
+  <button id="tFloors">选层 G</button>
+  <button id="tRunes">配装 E</button>
+  <button id="tBoss">首领</button>
+  <button id="tRepeat">重置</button>
+ </div>
+ <div id="tToast"></div>
+ <div id="tPickup" hidden></div>
+</section>
+<div id="tDialog" hidden>
+ <section id="tPanel" role="dialog" aria-modal="true" aria-labelledby="tTitle">
+  <p id="tBrow"></p><h2 id="tTitle"></h2><div id="tLead"></div>
+  <div id="tInfo"></div>
+  <div id="tButtons"></div>
+ </section>
+</div>

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#071824">
-<title>微光之境 · 星织　|　四境攀升</title>
+<title>微光之境 · 星织　|　法印万象</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark;--gold:#f8df9f;--mist:#abd8d8;--bright:#fff6df;--line:#b8dad437;--green:#74f4ce}
@@ -432,7 +432,7 @@ h2 svg{width:37px;height:37px}.dim{color:#98bdc7;font-size:16px}
 #summary button.complete{white-space:nowrap}
 #purse{pointer-events:auto}
 #game.duel.story #leaveFight{display:none}
-#game:not(.duel):not(.practice) #hud:has(#tip.on) #belt:not(:has(.hand:hover)) #inspect{left:2px;top:144px}
+#game:not(.duel):not(.practice) #hud:has(#tip.on) #belt:not(:has(.hand:hover)) #inspect{left:2px;top:156px}
 
 #game.triumph #hud{visibility:hidden}
 #game.triumph #scene{cursor:default}
@@ -638,6 +638,10 @@ body{background:#030f15}
    </div>
    <div class="ore-label serif" id="coverName"><span>壹</span>萤脉旧矿</div>
    <div class="hallActions">
+    <div class="tideDoors">
+     <button id="tideStart" disabled><svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 1Q18 17 4 19Q18 21 19 37Q20 21 34 19Q20 17 19 1ZM9 6Q12 13 15 13M29 6Q26 13 23 13M9 32L14 26M29 32L24 26"/><circle cx="19" cy="19" r="13" stroke-dasharray="12 9"/></svg><span>万象法潮<small>三十二层试炼</small></span></button>
+     <button id="tideFree" disabled><span>自由试法<small>符文与天赋搭配</small></span></button>
+    </div>
     <button id="playMine" class="hallPrimary" disabled><svg viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 4C20 15 16 19 6 21C16 22 19 27 21 38C23 27 27 22 36 21C26 19 22 14 21 4Z"/><path d="M8 13Q4 34 21 33Q37 33 34 13M14 7L10 10M28 7L32 10"/></svg><span id="playLabel">点亮矿灯</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></button>
     <div class="hallSides">
      <button id="playPractice" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><path d="m3 21 12-12M6 16l3 3M13 3l4 3 5-2-2 5 1 4-5-2-4 2 2-5zM6 3v7M3 7h6"/></svg>试法庭院</button>
@@ -647,7 +651,7 @@ body{background:#030f15}
    </div>
    <nav id="realmNav" aria-label="选择起点" hidden></nav>
   </div>
-  <div class="hallKeys" id="hallKeys"><span><kbd>A</kbd><kbd>D</kbd> 移动</span><span><kbd>W</kbd> 飞行</span><span><b>◈</b> 鼠标施法</span><span><kbd>1</kbd><kbd>2</kbd> 换杖</span></div>
+  <div class="hallKeys" id="hallKeys"><span><kbd>A</kbd><kbd>D</kbd> 移动</span><span><kbd>W</kbd> 飞行</span><span><b>◈</b> 鼠标施法</span><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 换杖</span></div>
   <div id="chime"><i></i><span>萤火随行　·　向光而上</span></div>
 </section>
 <div id="linkHint" hidden></div>
@@ -6916,18 +6920,18 @@ function drawCaveBeast(m){
  const kind=m.kind,beating=kind==='moth'||kind==='ram'||wildlife(kind);
  const disabled=m.stun||m.exposed;
  const clock=m.frozen?0:t*(beating?18:11)+(m.id||0)*3;
- const phase=m.walker&&!m.vx?0:floor(clock)%8,pose=m.hit>4?'flash':disabled?'open':m.dash?'dash':m.wind>.52?'cast':'idle';
- const key=kind+phase+pose;
- if(!beastFrames.has(key))beastFrames.set(key,paintCaveBeast(kind,phase,pose));
+ const phase=m.walker&&!m.vx?0:floor(clock)%8,pose=m.hit>4?'flash':disabled?'open':m.dash||m.charge?'dash':m.wind>.52?'cast':'idle';
+ const key=kind+phase+pose+(m.pigment?.name||'');
+ if(!beastFrames.has(key))beastFrames.set(key,paintCaveBeast(kind,phase,pose,m.pigment));
  g.save();
  g.imageSmoothingEnabled=false;
  g.drawImage(beastFrames.get(key),-66,-72,135,129);
  g.restore()
 }
-function paintCaveBeast(kind,phase,pose){
+function paintCaveBeast(kind,phase,pose,pigment){
  const c=buffer(45,43),ctx=c.getContext('2d');
  const [palette,bx,by,body]=caveSkins[kind];
- const colors=['#100f1b',...palette.split(' ').map(s=>'#'+s)];
+ const colors=pigment?pigment.colors.slice():['#100f1b',...palette.split(' ').map(s=>'#'+s)];
  const cast=pose==='cast',open=pose==='open',dash=pose==='dash';
  colors.x=cast?'#fff686':'#ff4538';colors.y='#fff9be';
  if(pose==='flash')for(let i=1;i<=9;i++)colors[i]=i===1?'#c3604a':'#fff6cc';
@@ -7083,11 +7087,11 @@ const lurkerPalette={
  skink:'191e44 343461 375884 478fba 61c6e6 93eaff efffff 7973bf c6baff ff5582',
  imp:'21182b 402039 742038 a72d35 e04832 ff8057 ffe577 853255 c05263 ffa72c'
 };
-function ambushFrame(kind,phase,pose){
- const key='burrow'+kind+phase+pose;
+function ambushFrame(kind,phase,pose,pigment){
+ const key='burrow'+kind+phase+pose+(pigment?.name||'');
  if(beastFrames.has(key))return beastFrames.get(key);
  const c=buffer(37,33),ctx=c.getContext('2d'),grid=Array.from({length:33},()=>Array(37).fill('.'));
- const colors=['#0e0f1d',...lurkerPalette[kind].split(' ').map(k=>'#'+k)];
+ const colors=pigment?pigment.colors.slice():['#0e0f1d',...lurkerPalette[kind].split(' ').map(k=>'#'+k)];
  colors.x=colors[10];colors.y='#fffde7';
  if(pose==='flash')for(let i=1;i<=9;i++)colors[i]=i===1?'#f16b51':'#fff4c5';
  const a=phase*PI/4,s=sin(a),b=cos(a),cast=pose==='cast',dash=pose==='dash',open=pose==='open';
@@ -7179,12 +7183,12 @@ function ambushFrame(kind,phase,pose){
  return c
 }
 function drawLurker(m){
- const mode=m.hit>4?'flash':m.stun||m.frozen?'open':m.dash?'dash':m.cue?'cast':'idle';
+ const mode=m.hit>4?'flash':m.stun||m.frozen?'open':m.dash||m.charge||m.jump?'dash':m.cue||m.wind>.52?'cast':'idle';
  const phase=m.frozen?0:floor(t*(m.kind==='spore'||m.kind==='imp'?16:11)+m.id*3)%8;
  g.save();g.translate(round(m.x),round(m.y));g.scale(-m.face,1);g.imageSmoothingEnabled=false;
  const light=mode==='cast'||mode==='dash';
  glow(0,0,light?48:35,m.col,light ? .54:.2);
- g.drawImage(ambushFrame(m.kind,phase,mode),-54,-48,111,99);
+ g.drawImage(ambushFrame(m.kind,phase,mode,m.pigment),-54,-48,111,99);
  if(light){
   const x=m.kind==='grub'?-20:m.kind==='skink'?-23:0,y=m.kind==='spore'||m.kind==='imp'?8:0;
   glow(x,y,17,m.col,.72);box(x-1,y-1,3,3,'#ffffe0')
@@ -7652,7 +7656,9 @@ function hangPods(gardens){
    while(roof>floorY-228&&clearance(x,roof,20))roof-=8;
    const y=max(floorY-144,roof+18);
    if(y>floorY-67||!clearance(x,y,25))continue;
-   bags.push({x,y,from:roof-19});
+   let from=y-32;
+   while(from>0&&!solid(material(x+9,from)))from-=D;
+   bags.push({x,y,from});
    dropSeed(x,floorY-5);
    const root=sprouts.at(-1);root.life=Infinity;root.wild=true;
    break
@@ -8043,7 +8049,7 @@ function excavate(){
   for(let x=-32;x<32;x+=D)digColumn(a.x+x,a.y,a.y+(abs(x+2)>20?8:16),BASE)
  }
  const buds=[entrance];
- for(const b of vents)if(solid(material(b.x,b.y+36))&&clearance(b.x,b.y,18)&&buds.every(v=>hypot(v.x-b.x,v.y-b.y)>418))buds.push(b);
+ for(const b of vents)if(supportedSpan(b.x,b.y+27,16)&&clearance(b.x,b.y,18)&&buds.every(v=>hypot(v.x-b.x,v.y-b.y)>418))buds.push(b);
  vents=buds;
  sluices=sluices.filter(s=>material(s.x,s.y)===WOOD);
  seams=seams.filter(s=>material(s.x,s.y)===SOIL);
@@ -8292,7 +8298,7 @@ const around=[-1,1,-C,C],diags=[-C-1,-C+1,C-1,C+1,...around];
 let frame=0,t=0,hero,found,fruit,bags,foes,shots,flashes,dust,arcs,sprouts,rains,pulses,awake,shake,ending,damageTint,hovered=false;
 let terrainDirty=true;
 function setCell(i,m){
- if(map[i]===SOIL||m===SOIL){
+ if(map[i]===SOIL||m===SOIL||map[i]===BASE||m===BASE){
   const row=floor(i/C)*D;
   for(let k=floor((row-92)/CHUNK);k<=floor((row+92)/CHUNK);k++)terrainTiles.delete(k)
  }
@@ -9186,6 +9192,7 @@ function sparkPixels(){
 }
 
 function wandBloom(h,p){
+ if(tide.live)return;
  const a=h.dartKick,age=a?frame-a.at+drawPhase:100;
  const w=wands[active],shot=w.shots[w.index];
  if(age>=11&&!shot.roots.includes('dart'))return;
@@ -9983,7 +9990,7 @@ function adjust(q,d){
   }
   if(angle){
    q.guide=false;q.adjusted=true;q.bend=angle;q.bendLeft=32;
-   sigil('guide',q.x,q.y,Math.atan2(q.dy,q.dx)+angle)
+   if(!q.preview)sigil('guide',q.x,q.y,Math.atan2(q.dy,q.dx)+angle)
   }
  }
  if(q.bendLeft>0){
@@ -10099,6 +10106,14 @@ function contact(q,m){
  if(['moon','wheel','lance','blade','orb'].includes(q.id)||q.cross)return true;
  return detonate(q,true)
 }
+function flightTick(q){
+ moveMagic(q);
+ if(isField()&&!labMode)deflectAtVortex(q)
+}
+function steerShot(q,d){
+ if(q.focus||q.wavePath||q.spiral)shapePath(q,d);
+ adjust(q,d)
+}
 function advanceShot(q){
  q.age++;q.trail.push({x:q.x,y:q.y});if(q.trail.length>10)q.trail.shift();
  const ox=q.x,oy=q.y;
@@ -10109,7 +10124,7 @@ function advanceShot(q){
  if(q.ribbon)q.stitch={x:ox,y:oy};
  if(q.crown)swimGifts(q);
  if(q.age>360){unravel(q);return false}
- moveMagic(q);if(isField()&&!labMode)deflectAtVortex(q);
+ flightTick(q);
  let remaining=q.speed;
  while(remaining>.001){
   let d=min(2,remaining);
@@ -10121,8 +10136,7 @@ function advanceShot(q){
    if(l<=d)q.path.shift()
   }else{
    d=min(d,q.range-q.distance);
-   if(q.focus||q.wavePath||q.spiral)shapePath(q,d);
-   adjust(q,d)
+   steerShot(q,d)
   }
   const x=q.x+q.dx*d;
   let y=q.y+q.dy*d;
@@ -10611,6 +10625,7 @@ function blocked(x,y,pad=0){
  return false
 }
 function tipOfWand(){
+ if(tide.live)return tide.tip()
  const x=hero.x,y=hero.y,ang=Math.atan2(aim.y+camY-y,aim.x+camX-x);
  let d=4;
  const u=cos(ang),v=sin(ang);
@@ -11034,6 +11049,7 @@ function fit(){
 window.addEventListener('resize',fit);window.addEventListener('blur',release);
 document.addEventListener('visibilitychange',release);
 window.addEventListener('keydown',e=>{
+ if(tide.live){tide.key(e);return}
  if(pilotKeys(e))return;
  const c=e.code;if(e.metaKey||e.ctrlKey||e.altKey)return;
  if($('seedForm').contains(e.target)&&c!=='Escape'&&c!=='KeyM')return;
@@ -11113,6 +11129,7 @@ function point(e){
  const r=canvas.getBoundingClientRect();aim.x=clamp((e.clientX-r.left)/scale,0,W);aim.y=clamp((e.clientY-r.top)/scale,0,H);hovered=true
 }
 canvas.onpointerdown=e=>{
+ if(tide.live){tide.point(e);return}
  if(e.button===2&&activeWild()&&!arena?.record&&!fallen&&!paused&&!inWardrobe){e.preventDefault();point(e);lobFluid();return}
  if(e.button!==0||fallen||arena?.record)return;
  pointer=e.pointerId;canvas.setPointerCapture(pointer);point(e);press={held:true};down=true;heldTap=7;awake=true
@@ -11120,7 +11137,7 @@ canvas.onpointerdown=e=>{
 canvas.onpointermove=e=>{if(pointer===-1||pointer===e.pointerId)point(e)};
 canvas.onpointerleave=()=>{hovered=false;$('inspect').textContent=''};
 canvas.oncontextmenu=e=>e.preventDefault();
- $('evade').onpointerdown=e=>{e.preventDefault();evade()};
+ $('evade').onpointerdown=e=>{e.preventDefault();if(tide.live)tide.dash();else evade()};
 function stick(e){
  const b=$('stick').getBoundingClientRect(),dx=(e.clientX-b.left-b.width/2)/scale,dy=(e.clientY-b.top-b.height/2)/scale;
  const d=max(44,hypot(dx,dy));joy.x=dx/d;joy.y=dy/d;$('knob').style.transform='translate('+joy.x*43+'px,'+joy.y*43+'px)'
@@ -11184,6 +11201,16 @@ function tileGround(chunk){
   const i=u+v*C;if(map[i]!==SOIL&&map[i]!==BASE)continue;
   const x=u*D,y=v*D;
   rng=Math.imul(i+123,0x9e3779b1)>>>0;
+  if(!arena&&map[i]===BASE){
+   const bottom=!solid(map[i+C]);
+   const edge=!solid(map[i-1])||!solid(map[i+1]);
+   if(bottom||map[i-C]===BASE){
+    box(x,y,D,D,bottom?'#060c19':'#070e21a8');
+    if(edge)box(x,y,2,D,'#45617785');
+    if(!bottom&&rnd()<.12)box(x,y,4,2,'#6074954f');
+    continue
+   }
+  }
   if(area){realmEdge(x,y,i,v,area);continue}
   if(map[i-C]!==SOIL&&map[i-C]!==BASE){
    if(!map[i-C]&&(!map[i-2*C]||!map[i-4*C])&&v>4&&map[i+2*C]!==0){
@@ -11803,8 +11830,10 @@ const amber='#ffbc52',mint='#5dfaff',rose='#ff5779';
 
 function pod(b){
  const {x,y}=b;if(b.broken)return;
- path('M'+(x+9)+' '+b.from+' Q'+(x-26)+' '+(y-77)+' '+x+' '+(y-31),'#183e43',5);
- path('M'+(x+9)+' '+b.from+' Q'+(x-26)+' '+(y-77)+' '+x+' '+(y-31),'#7ad5a5',1);
+ if(!b.speed){
+  const stem='M'+(x+9)+' '+b.from+' Q'+(x-26)+' '+(y-77)+' '+x+' '+(y-31);
+  path(stem,'#183e43',5);path(stem,'#7ad5a5',1)
+ }
  for(let j=0;j<5;j++)leaf(x-4,y-35-j*5,j%2?-.8:-2.6,16,6,'#459f82');
  glow(x,y,68,'#47eafe',.5);
  g.save();g.translate(x,y+sin(t*2)*2);
@@ -11919,10 +11948,13 @@ function drawCastPoint(){
  const w=wands[active];
  if(!hovered||paused||fallen||touch&&!down||w.cool>w.delay*.55)return;
  const opt={cast:w};let a=w.shots[w.index],bounces=w.body==='echoing'?1:0,extend=1,aimed=false;
+ let piercing=false,angleOffset=a.double?-.048:0;
  while(a.children.length&&a.id!=='send'){
   if(a.id==='bounce')bounces+=2;
   if(a.id==='extend')extend+=.7;
   if(a.id==='reach')aimed=true;
+  if(a.id==='pierce'||a.id==='tusk')piercing=true;
+  if(a.id==='pair'&&a.children[0].id===a.children[1].id)angleOffset-=.063;
   if(boosts.includes(a.id))opt[a.id]=(opt[a.id]||0)+1;
   a=a.children[0]
  }
@@ -11933,17 +11965,24 @@ function drawCastPoint(){
  }
  if(!aimed)return;
  const {x,y,ang}=tipOfWand();
- const q={...startFlight(id,ang+(opt.reverse||0)*PI,cursorRange(x,y),extend,aimed,false,opt),x,y,aimed,bounces,bounced:0};
+ const direction=ang+angleOffset+(opt.reverse||0)*PI;
+ const q={...startFlight(id,direction,cursorRange(x,y),extend,aimed,false,opt),x,y,aimed,bounces,bounced:0,
+  preview:true,guide:!!opt.guide,hits:new Set()};
+ const targets=foes.filter(m=>m.hp>0&&!m.transformed&&sep(m,q)<q.range+120);
  const col=runes.reach[1];
  for(let i=0;i<100;i++){
-  moveMagic(q);
+  flightTick(q);
   let left=q.speed;
   while(left>.001){
    const d=min(2,left,q.range-q.distance);
-   if(q.wavePath||q.spiral)shapePath(q,d);
+   steerShot(q,d);
    const u=q.x+q.dx*d,v=q.y+q.dy*d;
    if(hitWall(u,v)){
-    if(!q.bounces)return aimRune(q.x,q.y,col,true);
+    if(!q.bounces){
+     aimRune(q.x,q.y,col,true);
+     if(q.distance<50&&!q.bounced)return hero.ground&&v>hero.y+15?'脚下挡住弹道 · 飞起再射':'前方地形挡住弹道';
+     return
+    }
     const loss=bounceAt(q,u,v);
     spendBounce(q);left=(left-d)*loss;
     continue
@@ -11955,13 +11994,19 @@ function drawCastPoint(){
     crossSurface(q,wet);left*=q.speed/before
    }
    if(wet&&stopsInWater(id))return aimRune(u,v,col,true);
+   for(const m of targets){
+    if(abs(m.y-v)>=104||q.hits.has(m)||!touches(q,m))continue;
+    if(m.mirror>frame&&m.face*q.dx<0||m.horns&&!m.exposed&&!m.stun&&m.face*q.dx<-.16)return;
+    if(!piercing)return aimRune(u,v,col);
+    piercing=false;q.hits.add(m)
+   }
    q.distance+=d;
    if(q.distance>=q.range-.001)return aimRune(u,v,col)
   }
  }
 }
 
-function pointerArt(){
+function pointerArt(obstruction){
  const {mark,crit}=drawTallies();
  if(!hovered||touch||paused||fallen)return;
  const x=aim.x,y=aim.y,w=wands[active],a=w.shots[w.index],c=runes[a.roots[0]][1];
@@ -11981,7 +12026,7 @@ function pointerArt(){
  const vein=!inPractice&&!arena&&(map[i]===SOIL||map[i]===SAND)&&props.some(s=>s.kind==='vein'&&abs(s.x-u)<30&&abs(s.y-v)<57);
  const berry=fruit.some(f=>!f.got&&hypot(u-f.x,v-f.y)<24);
  const label=nodeLabel(u,v)||(isField()&&fightFx().bells.some(b=>!b.fall&&abs(u-b.x)<38&&abs(v-b.y)<43)?'坠钟 · 射落后会砸伤敌我':berry?'辉果 · 生命 +25%':vein?'金纹矿脉 · 用凿击采金':focus?.nest?(focus.nest.egg?'悬卵 · 孵化前可击碎':'震动的地缝 · 当心伏击'):focus?focus.name+' · '+species[focus.kind][4]:!inPractice&&map[i]===WOOD&&gateAt(u,v)?'射击木闸 · 开闸放水':bloom?(bloom.open?'上升气流 · 按 W 借风':'射击风花 · 开启上升气流'):map[i]===VINE&&isField()?'藤蔓 · Shift 可冲断':bags.some(b=>!b.broken&&hypot(b.x-u,b.y-v)<30)?'击破水囊 · 浇灌藤种':charge[i]?'带电的水':moist[i]&&map[i]===SOIL?'湿土':names[map[i]]);
- const text=down?'':label||'';
+ const text=down?'':obstruction||label||'';
  if($('inspect').textContent!==text)$('inspect').textContent=text;
 
  g.restore()
@@ -12428,7 +12473,9 @@ function draw(){
   box(round(x),round(y),round(p.z*1.5),round(p.z*1.5),'#f2ffbb')
  }
  g.globalAlpha=1;g.drawImage(inPractice?front:shade,0,0);showWorld();g.save();
- g.translate(dx,dy);if(!arena&&!inPractice)drawLoot();if(!arena?.record)drawCastPoint();if(!arena?.record){robeWind();avatar();spray();magic();drawPilotMagic()}
+ g.translate(dx,dy);if(!arena&&!inPractice)drawLoot();
+ const obstruction=!arena?.record&&drawCastPoint();
+ if(!arena?.record){robeWind();avatar();spray();magic();drawPilotMagic()}
  if(!inPractice)wings();
  if(activeWild()){drawDrops();drawWorldSigns()}
  if(isField())siteLabels();
@@ -12440,7 +12487,7 @@ function draw(){
  offerWeave();
  if(activeWild()&&!arena?.record)drawVial();
  $('gateAction').hidden=!!(arena||inPractice||(!won&&!atGate()));
- if(!arena?.record)pointerArt();manaUI();pilotHUD()
+ if(!arena?.record)pointerArt(obstruction);manaUI();pilotHUD()
 }
 
 // 库存含两根法杖上已经装备的符文。重试回到本关入场快照。
@@ -12491,7 +12538,7 @@ function setUpLoot(){
   const {x,y,w}=route[n];
   const edge=min(52,w/2-28);
   const spots=[-edge,edge,-32,32,0].map(d=>x+d).filter(u=>
-   footing({x:u,y:y-23})&&!blocked(u,y-23)&&material(u,y-48)===0);
+   supportedSpan(u,y,24)&&!blocked(u,y-23)&&material(u,y-48)===0);
   const pos=spots.find(u=>!fruit.some(f=>hypot(f.x-u,f.y-y+28)<45)&&!vents.some(b=>hypot(b.x-u,b.y-y+25)<54));
   run.relics.push({n,x:pos??x,y,deck:rollRelic(n),taken:false})
  }
@@ -14093,7 +14140,20 @@ function omenArt(){
  g.restore()
 }
 
+function dropContainers(){
+ for(const b of bags){
+  if(b.broken||!b.speed&&solid(material(b.x+9,b.from)))continue;
+  b.speed=min(12,(b.speed||0)+.5);
+  if(fallToSurface(b,28))releaseWater(b)
+ }
+ for(const b of wild.vessels){
+  if(b.open||!b.speed&&solid(material(b.x,b.ceiling)))continue;
+  b.speed=min(15,(b.speed||0)+.7);
+  if(fallToSurface(b,15))spillVessel(b,{dx:0})
+ }
+}
 function developMine(){
+ if(!labMode)dropContainers();
  for(const s of wild.sites)if(!s.done)siteStep(s);
  if(!labMode)updateTraits();
  if(!labMode){riseGuards();omenStep()}
@@ -14145,7 +14205,7 @@ function branchShops(){
     if(a.pool||(a.y<sealY)!==high||a.n>=8||abs(a.y-sealY)<109)continue;
     for(const dx of offsets){
      const p={x:a.x+dx,y:a.y-28,n:a.n};
-     if(!clearance(p.x,p.y,19)||!footing({x:p.x,y:p.y+5}))continue;
+     if(!clearance(p.x,p.y,19)||!supportedSpan(p.x,a.y,20))continue;
      const d=min(180,...busy.map(b=>sep(b,p)));
      if(d<76)continue;
      const branch=trace(p);
@@ -14157,7 +14217,8 @@ function branchShops(){
   }
   scan(caverns,[0,40,-40]);
   if(!choices.length)scan(caverns,[68,-68,80,-80,96,-96]);
-  if(!choices.length)scan(spine.filter(a=>!a.main&&a.n>0),[64,-64,44,-44]);
+  if(!choices.length)scan(caverns,[16,-16,28,-28,52,-52]);
+  if(!choices.length)scan(spine.filter(a=>!a.main&&a.n>0),[64,-64,44,-44,24,-24,0]);
   const spot=choices.sort((a,b)=>b.score-a.score)[0];
   if(!spot)continue;
   const [name,glyph,col]=high?['双星窑','乙','#ffbd85']:['补符坊','甲','#8efcdb'];
@@ -14276,10 +14337,34 @@ function branchLedger(){
   }).join('')
 }
 
+// Keep a small, tapered core in the existing floor, without filling gaps or sealing water channels.
+function rootFixtures(){
+ function root(p,dy,half){
+  const y=p.y+dy;
+  for(let x=p.x-half;x<p.x+half;x+=D){
+   const k=1-abs(x+D/2-p.x)/half;
+   const depth=3+round(k*6+sin(x*.21+y)*.85);
+   let i=idx(x,y-8);
+   const end=idx(x,y+8);
+   while(i<end&&!solid(map[i]))i+=C;
+   for(let j=0;j<depth;j++,i+=C){
+    if(map[i]!==SOIL&&map[i]!==WOOD&&map[i]!==BASE)break;
+    map[i]=BASE
+   }
+  }
+ }
+ for(const a of run.relics)root(a,0,36);
+ for(const o of wild.forges)root(o,28,32);
+ for(const s of wild.sites)if(s.id!=='bell')root(s,31,s.id==='keys'?56:28);
+ for(const b of vents)root(b,27,24);
+ root(wild.echo,26,28);
+ root(run.shop,0,48)
+}
 function openMine(){
  if(labMode)prepareLab();
  else {seedSites();seedVessels();markHeir();seedTraits()}
- formSky();if(!labMode)branchShops()
+ formSky();
+ if(!labMode){branchShops();rootFixtures()}
 }
 
 
@@ -14496,7 +14581,7 @@ const skyBook={
  rain:['滴水层','#76d1ff','矿顶常有水帘，能洗去蚀露，也能引电。'],
  surge:['惊雷池','#ffe084','水面出现黄色电环后，整片相通的水会带电。'],
  haze:['萤磷带','#ffd185','矿缝间断喷出可燃磷雾，火、电均可引燃。'],
- quarry:['空鼓层','#ffb18b','每施法六次，头顶落下一块震石。可引来砸敌。'],
+ quarry:['空鼓层','#ffb18b','离开起点保护区后，每施法六次，头顶落下一块震石。低矮处不会落石。'],
  loft:['过堂风','#bafade','风花常开，顺风起飞，离地后每三拍免耗一次飞行力。'],
  mint:['金尘潮','#ffda7c','矿纹与普通敌人的金币更丰厚，吞金铃也混了进来。'],
  frost:['霜镜池','#c2edff','身旁的水面渐渐结薄冰。火与重击都能破冰。'],
@@ -14511,7 +14596,8 @@ function formSky(){
  if(id==='mint'&&!labMode){
   for(const p of [...seams,...foes])if(p.bounty&&!p.tier)p.bounty+=4;
   const a=route[5];
-  const spot=[...caverns,a].find(p=>p.n>=3&&p.n<8&&abs(p.y-sealY)>77&&clearance(p.x,p.y-32,22)&&footing({x:p.x,y:p.y-23})&&foes.every(m=>sep(m,p)>114));
+  const spot=[...caverns,a].find(p=>p.n>=3&&p.n<8&&abs(p.y-sealY)>77&&clearance(p.x,p.y-32,22)&&footing({x:p.x,y:p.y-23})&&
+   foes.every(m=>sep(m,p)>114)&&wild.sites.every(s=>sep(s,p)>100)&&run.relics.every(r=>sep(r,p)>84));
   if(spot){
    const m=beast('lure',spot.x,spot.y-29,foes.length);
    m.step=spot.n;m.bounty=16;foes.push(m)
@@ -14519,10 +14605,17 @@ function formSky(){
  }
  if(id==='loft')for(const p of vents)p.open=true
 }
+const skySheltered=s=>!labMode&&s.age===0&&sep(hero,route[0])<192;
 function skyLabel(text){
  const s=wild.sky;
- text(won?endingName()+'　'+markCount()+'/4 印':s.name+'　'+wild.discoveries+' / '+wild.sites.length,126,19,s.c);
- if(s.id==='quarry'&&s.casts)text('震石 '+s.casts+'/6',0,43,s.c)
+ if(won)return text(endingName()+'　'+markCount()+'/4 印',126,19,s.c);
+ text('机关 '+wild.discoveries+'/'+wild.sites.length,126,19,'#abebda');
+ let label=s.name;
+ if(s.id==='quarry'){
+  const warning=s.events.some(b=>b.y<hero.y+26&&abs(b.x-hero.x)<78);
+  label+=' · '+(skySheltered(s)?'起点保护':warning?'落石！快躲开':'再施法 '+(6-s.casts)+' 次落石')
+ }
+ text(label,0,43,s.c)
 }
 function highGap(x,y){
  const h=escapeLine(x,y,-PI/2,344,8);
@@ -14545,16 +14638,17 @@ function nearbySurface(x,y){
 function stirSky(x,y,ang){
  reflectCast(x,y,ang);
  const s=wild.sky;
- if(s.id!=='quarry'||++s.casts<6)return;
+ if(s.id!=='quarry'||won||skySheltered(s)||++s.casts<6)return;
  s.casts=0;
  const p=highGap(hero.x,hero.y);
- if(!p||s.events.length===3)return;
- s.events.push({...p,kind:'stone',wait:51,speed:0,ground:p.y+escapeLine(p.x,p.y,PI/2,452,8)});
+ if(!p)return markWorld(hero.x,hero.y-45,'顶岩太低 · 未落石',s.c,58);
+ if(s.events.length>=3)return;
+ s.events.push({...p,kind:'stone',wait:51,speed:0});
  sound.play('dig',.45)
 }
 function tickSky(){
  const s=wild.sky,{id,rng,events}=s;
- if(!labMode&&s.age===0&&sep(hero,route[0])<192)return;
+ if(skySheltered(s))return;
  const age=++s.age;
  if((id==='surge'||id==='frost')&&age%187===47){
   const a=nearbySurface(hero.x,hero.y);
@@ -14579,7 +14673,7 @@ function tickSky(){
   const p=highGap(hero.x+floor((rng.rnd()-.5)*515),hero.y);
   if(p&&id==='rain'){
    for(let j=0;j<18;j++)wild.drops.push({x:p.x,y:p.y,dx:rng.rnd()*5-2.5,dy:rng.rnd()*4,type:WATER,units:2,age:0})
-  }else if(p)events.push({...p,kind:'spark',wait:29,speed:0,ground:p.y+escapeLine(p.x,p.y,PI/2,417,4)})
+  }else if(p)events.push({...p,kind:'spark',wait:29,speed:0})
  }
  for(const b of events){
   if(--b.wait>0)continue;
@@ -14592,9 +14686,8 @@ function tickSky(){
   }
   const rock=b.kind==='stone';
   b.speed=min(b.speed+.5,rock?15:8);
-  b.y+=b.speed;
+  const hit=fallToSurface(b,6);
   if(frame%2===0)grain(b.x,b.y,(fxRandom()-.5)*2,-1,.04,18,rock?5:3,s.c,7);
-  const hit=solid(material(b.x,b.y+6))||b.y>=b.ground-8;
   if(rock){
    if(!hit&&!inHero(b.x,b.y,8)&&!foes.some(m=>m.hp>0&&sep(m,b)<m.r+9))continue;
    blastDamage(b.x,b.y,76,13,'rock');burst(b.x,b.y,s.c,15,3,.18);wave(b.x,b.y,s.c,75);
@@ -14620,7 +14713,8 @@ function skyArt(){
    line(x-7,y-28,x+5,y-44,4,col);line(x-7,y-28,x+8,y-28,3,col);line(x+8,y-28,x-4,y-10,4,col);continue
   }
   if(b.wait>0){
-   arc(x,b.ground-7,(rock?45:18)+b.wait*.6,PI*1.06,PI*1.94,col,3);
+   const floorY=b.y+6+escapeLine(b.x,b.y+6,PI/2,H);
+   if(solid(material(b.x,floorY+4)))arc(x,floorY-7,(rock?45:18)+b.wait*.6,PI*1.06,PI*1.94,col,3);
    for(let j=0;j<7;j++)box(x+j*5-16,y+(j*71+frame*2)%55,3,4,col)
   }
   glow(x,y,rock?26:15,col,.45);
@@ -14657,13 +14751,13 @@ function siteDeck(){
  }
  return a.slice(chapter%2*6,chapter%2*6+6)
 }
+function hungBellY(p){
+ return p.y-max(0,escapeLine(p.x,p.y,-PI/2,178,13)-54)
+}
 function setSite(id,p){
  const [name,col]=siteBook[id];
  const s={...p,id,name,col,done:false,active:false,age:0,count:0,lock:0};
- if(id==='bell'){
-  const d=escapeLine(s.x,s.y,-PI/2,178,13);
-  s.y-=max(0,d-54)
- }
+ if(id==='bell')s.y=hungBellY(p);
  if(id==='keys'){
   const j=wild.pick([0,1,2]),k=(j+wild.pick([1,2]))%3;
   s.order=[j,k,3-j-k]
@@ -14680,6 +14774,13 @@ function setSite(id,p){
  if(id==='echo')s.copies=[];
  wild.sites.push(s);return s
 }
+function supportedSpan(x,y,half){
+ for(let u=x-half;u<x+half;u+=D)for(let v=y;v<=y+D;v+=D){
+  const m=material(u,v);
+  if(m!==SOIL&&m!==BASE&&m!==WOOD)return false
+ }
+ return true
+}
 function pickPerch(points,id){
  const size=id==='keys'?49:23;
  const options=[];
@@ -14687,10 +14788,12 @@ function pickPerch(points,id){
   const p={x:a.x+dx,y:a.y-31,n:a.n,baseX:a.x};
   if(!clearance(p.x,p.y,18)||!clearance(p.x,p.y-29,18)||blocked(p.x,p.y+8)||!footing({x:p.x,y:p.y+8}))continue;
   if(id==='keys'&&[-39,39].some(k=>!clearance(p.x+k,p.y,16)))continue;
-  const apart=min(112,...[...vents,...fruit,...wild.sites].map(v=>sep(v,p)),...run.relics.map(v=>hypot(v.x-p.x,v.y-p.y-32)));
+  const center=id==='bell'?{x:p.x,y:hungBellY(p)-16}:p;
+  const apart=min(112,...[...vents,...fruit,...wild.sites,...bags].map(v=>sep(v,center)),...run.relics.map(v=>hypot(v.x-center.x,v.y-center.y-32)));
   if(apart<size+30)continue;
-  const safe=foes.every(m=>sep(m,p)>size+52);
-  p.score=apart*.035+(safe?3:0)+(a.main?8:0)+wild.rnd();
+  const safe=foes.every(m=>sep(m,center)>size+(m.r||19)+18);
+  const grounded=id==='bell'||supportedSpan(p.x,a.y,id==='keys'?40:20);
+  p.score=apart*.035+(a.main?8:0)+wild.rnd()-(safe?0:30)-(grounded?0:60);
   options.push(p)
  }
  return options.sort((a,b)=>b.score-a.score)[0]
@@ -14703,7 +14806,11 @@ function seedSites(){
  for(let j=0;j<6;j++){
   const id=deck[j],n=[1,3,5,7,2,6][j];
   const candidates=j<4?spine.filter(p=>p.n===n||!p.main&&p.n===n-1):caverns.filter(p=>!p.pool&&p.n<8&&(j===4?p.n<4:p.n>=4)&&abs(p.y-sealY)>108&&sep(p,hero)>610);
-  const p=pickPerch(candidates,id)||pickPerch(spine.filter(p=>!p.main&&p.n>0&&p.n<7&&p.n!==4&&abs(p.y-sealY)>115),id);
+  let p=pickPerch(candidates,id);
+  if(!p||p.score<0){
+   const spare=pickPerch(spine.filter(q=>!q.main&&q.n!==4&&(q.n<4)===(n<4)&&abs(q.y-sealY)>115),id);
+   if(!p||spare?.score>p.score)p=spare
+  }
   setSite(id,p)
  }
 }
@@ -14852,14 +14959,10 @@ function siteStep(s){
   if(s.guardian&&s.guardian.hp<=0)finishSite(s,'mark')
  }
  if(s.id==='bell'&&s.age<0){
-  s.fall+=.84;
-  for(let a=0;a<s.fall;a+=3){
-   if(solid(material(s.x,s.y+17))||s.y>s.start+450){
-    blastDamage(s.x,s.y,125,24,'rock');shake=max(shake,6);
-    sound.play('smash');finishSite(s,null,14);return
-   }
-   s.y+=3
-  }
+  s.fall=min(17,s.fall+.84);
+  if(!fallToSurface(s,17,s.fall))return;
+  blastDamage(s.x,s.y,125,24,'rock');shake=max(shake,6);
+  sound.play('smash');finishSite(s,null,14);return
  }
  if(s.id==='box'&&!s.age){
   scatterLiquid(s.x,s.y,FUME,62);
@@ -14936,8 +15039,10 @@ function drawSites(){
  skyArt();
  for(const b of wild.vessels)if(onScreen(b)){
   const c=liquidInfo[b.type][1];
-  line(b.x,b.ceiling,b.x,b.y-11,4,'#35283a');
-  for(let j=b.ceiling+6;j<b.y-12;j+=8)box(b.x-3,j,6,3,'#a87955');
+  if(!b.speed&&solid(material(b.x,b.ceiling))){
+   line(b.x,b.ceiling,b.x,b.y-11,4,'#35283a');
+   for(let j=b.ceiling+6;j<b.y-12;j+=8)box(b.x-3,j,6,3,'#a87955')
+  }
   if(b.open)continue;
   glow(b.x,b.y,43,c,.28);stamped('jar',b.x,b.y,c);
   box(b.x-3,b.y-15,6,3,c);
@@ -15612,6 +15717,8 @@ function scoreInit(ac,master){
  for(const name of ['shiver','sparks','chink','slam'])warmVoice(name,-1,0);
  scoreMix()
 }
+// Crossfade the one-bar boundary at an exact number of beats, ignoring codec padding.
+const duelSpan=[38.4,28*240/154,36,32*240/168];
 async function warmVoice(name,z,overlap){
  const o=orchestra;
  if(o.buffers[name]||o.loading.has(name))return;
@@ -15621,25 +15728,28 @@ async function warmVoice(name,z,overlap){
  const buf=await o.ctx.decodeAudioData(bytes.buffer);
  o.loading.delete(name);
  if(z>=0&&o.activeZone!==z)return;
+ let end=buf.length;
  if(overlap){
-  const n=floor(overlap*buf.sampleRate);
+  const n=round(overlap*buf.sampleRate);
+  overlap=n/buf.sampleRate;
+  if(name==='duel'+z)end=n+round(duelSpan[z]*buf.sampleRate);
   for(let c=0;c<buf.numberOfChannels;c++){
    const p=buf.getChannelData(c);
    for(let i=0;i<n;i++){
     const a=PI*.5*i/n;
-    p[p.length-n+i]=p[p.length-n+i]*cos(a)+p[i]*sin(a)
+    p[end-n+i]=p[end-n+i]*cos(a)+p[i]*sin(a)
    }
   }
  }
- o.buffers[name]={buf,overlap,z};scoreMix(true)
+ o.buffers[name]={buf,overlap,end:end/buf.sampleRate,z};scoreMix(true)
 }
 function startMusic(name,ambient=false){
  const o=orchestra,ac=o.ctx,rec=o.buffers[name];
  if(!rec)return;
  const src=ac.createBufferSource(),gain=ac.createGain();
  gain.gain.value=0;src.buffer=rec.buf;
- src.loop=!!rec.overlap;src.loopStart=rec.overlap;src.loopEnd=rec.buf.duration;
- src.connect(gain).connect(ambient?o.low:o.music);src.start();
+ src.loop=!!rec.overlap;src.loopStart=rec.overlap;src.loopEnd=rec.end;
+ src.connect(gain).connect(ambient?o.low:o.music);src.start(ac.currentTime);
  const voice={src,gain,ambient};o.players[name]=voice;
  src.onended=()=>{src.disconnect();gain.disconnect();if(o.players[name]===voice)delete o.players[name]};
  return voice
@@ -15648,39 +15758,50 @@ function scoreMix(force=false){
  const o=orchestra,ac=o.ctx;if(!ac)return;
  const z=realmIndex();
  const [fieldSong,bossSong,finalSong,air]=realmData().music;
- const end=!!arena?.record||pilot.endPeace||won&&isField();
- const mode=pilot.hall?'':end?finalSong:arena&&awake&&!arena.lesson?bossSong:fieldSong;
+ const end=tide.live?tide.resolution:!!arena?.record||pilot.endPeace||won&&isField();
+ const duel='duel'+z,climb=tide.live?tide.climb:0;
+ const mode=pilot.hall?'':tide.live?tide.song(fieldSong,bossSong,finalSong):end?finalSong:arena&&awake&&!arena.lesson?duel:fieldSong;
+ const blazing=mode===duel;
  if(mode&&o.activeZone!==z){
   o.activeZone=z;
   for(const [k,v] of Object.entries(o.buffers))if(v.z>=0&&v.z!==z)delete o.buffers[k];
-  warmVoice(fieldSong,z,1.75);warmVoice(air,z,1.13);
-  warmVoice(bossSong,z,.68);warmVoice(finalSong,z,0)
+  warmVoice(air,z,1.13);warmVoice(finalSong,z,0)
+ }
+ if(mode){
+  if(blazing||climb>=5||arena)warmVoice(duel,z,.085);
+  if(mode===fieldSong)warmVoice(fieldSong,z,1.75);
+  if(mode===bossSong||climb===2)warmVoice(bossSong,z,.68)
  }
  const now=ac.currentTime;
  if(mode!==o.lastMode||force){
   if(end&&mode!==o.lastMode)o.resolved=false;
   for(const [key,voice] of Object.entries(o.players)){
    if(key===mode||mode&&key===air)continue;
-   voice.gain.gain.setTargetAtTime(0,now,end?.07:.25);
-   voice.src.stop(now+1.6);delete o.players[key]
+   voice.gain.gain.setTargetAtTime(0,now,end||blazing?.054:.23);
+   voice.src.stop(now+1.4);delete o.players[key]
   }
   if(mode&&!o.players[mode]&&!(end&&o.resolved)){
    const voice=startMusic(mode);
    if(voice){
-    const vol=end?1:mode===bossSong?[.76,.8,.93,.8][z]:[1,1.26,1,1][z];
-    voice.gain.gain.setTargetAtTime(vol,now,mode===fieldSong?.48:.09);
     if(end)o.resolved=true
    }
   }
   if(mode&&!o.players[air]){startMusic(air,true);o.ambience=null}
   o.lastMode=mode
  }
- const soft=paused||inWardrobe||fallen||document.hidden,sub=(hero?.wet||0)>.57;
- const duck=now<o.duck?.45:1;
+ const voice=o.players[mode];
+ const soft=document.hidden||tide.quiet||!tide.live&&(paused||inWardrobe||fallen),sub=(hero?.wet||0)>.57;
+ const duck=now<o.duck?(blazing?.72:.49):1;
+ const volume=end?1:blazing?.93+.037*(tide.live?tide.fury-1:0):
+  mode===bossSong?[.87,1,1.09,1.02][z]*(1+(climb-3)*.016):[.99,1.34,1,.98][z]*(1+climb*.028);
+ if(voice&&volume!==voice.target){
+  voice.gain.gain.setTargetAtTime(volume,now,voice.target?.46:blazing?.018:mode===fieldSong?.32:.12);
+  voice.target=volume
+ }
  const amount=(!enabled||document.hidden?0:soft?.25:sub?.65:1)*o.level*duck;
- const spring=pilot.hall||document.hidden||!enabled?0:soft?.09:end?.1:arena?.12:sub?.59:[.42,.24,.31,.32][z];
+ const spring=pilot.hall||document.hidden||!enabled?0:soft?.09:end?.1:sub?.59:blazing?.14:[.59,.31,.46,.42][z]*(1-.04*climb);
  if(o.players[air]&&o.ambience!==spring){o.players[air].gain.gain.setTargetAtTime(spring,now,.43);o.ambience=spring}
- const cutoff=soft?920:sub?560:17600;
+ const cutoff=soft?920:sub?1090:blazing||end||!tide.live?17600:8200+climb*1460;
  if(amount!==o.volume){
   o.music.gain.setTargetAtTime(amount,now,amount<o.volume?.038:.24);o.volume=amount
  }
@@ -15734,6 +15855,14 @@ function foley(id,x,angle=0,level=1){
  if(id==='quarry')tap('slam',.76,.69);
  if(id==='strike')tap('slam',.2,1.68);
  switch(id){
+  case 'sparkcast':burst(1220,5710,.164,.14,0,2.7,.013);layer('sine',708,1940,.135,.064,.005);bell(2034,.26,.019,.033);break;
+  case 'seacast':burst(260,2140,.32,.27,0,1.3,.04);layer('sine',390,1310,.19,.097,.024);layer('sine',540,1640,.17,.051,.071);kick(139,.085);break;
+  case 'raycast':layer('triangle',240,295,.24,.053,0,1,.038);burst(1750,3000,.23,.093,0,4.3,.037);bell(1183,.22,.022,.025);break;
+  case 'splinter':tap('chink',.42,1.1,.2);tap('slam',.37,1.45);kick(208,.32);burst(3440,330,.273,.35,0,.95);bell(1770,.58,.095,.035);o.duck=now+.15;break;
+  case 'seahit':burst(2200,364,.14,.22);layer('sine',600,190,.12,.09);kick(169,.097);break;
+  case 'wallop':kick(211,.162);burst(3880,1210,.092,.215);bell(1526,.16,.046);break;
+  case 'shardfall':tap('sparks',.28,1.5);layer('sine',430,81,.27,.11);burst(1780,210,.25,.16);kick(145,.19);break;
+  case 'warn':layer('triangle',230,480,.21,.088);burst(450,1740,.18,.125,0,3.9,.066);break;
   case 'core':bell(1180,.61,.106);bell(2554,.42,.046,.023);burst(1420,5150,.29,.11,0,3,.088);break;
   case 'relay':burst(300,3620,.49,.36,0,3.1,.046);bell(787,.94,.136,.036);bell(1587,.7,.08,.038);kick(163,.28,.04);o.duck=now+.24;break;
   case 'strike':kick(184,.25);burst(3900,710,.16,.35);bell(1015,.22,.059);break;
@@ -15868,11 +15997,12 @@ function renderRelayHUD(){
 
 const vistas={};
 async function readArt(){
- const names=['stone',...realmCatalog.filter((_,z)=>SINGLE_ZONE<0||z===SINGLE_ZONE).flatMap(r=>r.art)];
+ const names=['stone','atlas0','atlas1','atlas2','atlas3',...realmCatalog.filter((_,z)=>SINGLE_ZONE<0||z===SINGLE_ZONE).flatMap(r=>r.art)];
  for(const name of names){
-  const img=new Image(),el=$('asset-'+name+'.webp');
-  img.src='data:image/webp;base64,'+el.textContent;el.remove();await img.decode();
-  if(realmCatalog.some(r=>r.art[3]===name)){vistas[name]=img;continue}
+  const ext=name.startsWith('atlas')?'png':'webp';
+  const img=new Image(),el=$('asset-'+name+'.'+ext);
+  img.src='data:image/'+ext+';base64,'+el.textContent;el.remove();await img.decode();
+  if(ext==='png'||realmCatalog.some(r=>r.art[3]===name)){vistas[name]=img;continue}
   const print=name==='stone'?buffer(738,738):buffer(896,504),brush=print.getContext('2d',{alpha:false});
   brush.imageSmoothingQuality='high';brush.drawImage(img,0,0,print.width,print.height);
   vistas[name]=print;
@@ -15972,20 +16102,21 @@ function seedBells(){
  for(const n of [1,3,5,7]){
   const p=route[n];
   let best=Infinity,where=null;
-  for(let j=-13;j<=13;j++){
+  for(const height of [188,144,236,284,116])for(let j=-13;j<=13;j++){
    const x=round((p.x+24*j)/4)*4+2;
    if(x<72||x>MW-72)continue;
-   const y=p.y-188;
+   const y=p.y-height;
    if(!clearance(x,y,26))continue;
    let top=y-28;
    while(top>y-494&&top>18&&!solid(material(x,top)))top-=4;
    if(top>y-54)continue;
    let floorY=y+20;
    while(floorY<y+458&&!solid(material(x,floorY)))floorY+=4;
-   if(floorY<y+134||floorY>y+452)continue;
+   if(floorY<y+min(134,height-12)||floorY>y+452)continue;
    const room={x,y};
-   if(bags.some(a=>sep(a,room)<89)||vents.some(a=>sep(a,room)<95)||run.relics.some(r=>sep(r,room)<64))continue;
-   const score=abs(abs(j)-8)*4+abs(floorY-p.y)*.046+abs(146-(y-top))*.07+
+   if(bags.some(a=>sep(a,room)<89)||vents.some(a=>sep(a,room)<95)||run.relics.some(r=>sep(r,room)<64)||
+    wild.sites.some(a=>sep(a,room)<82)||wild.vessels.some(a=>sep(a,room)<62)||foes.some(m=>sep(m,room)<(m.r||19)+27))continue;
+   const score=abs(height-188)*3+abs(abs(j)-8)*4+abs(floorY-p.y)*.046+abs(146-(y-top))*.07+
     min(20,...foes.filter(m=>m.hp).map(m=>hypot(m.x-x,m.y-floorY+24)*.07));
    if(score<best){where={x,y,top,floorY,anchor:solid(material(x,top)),dy:0,n,spent:false,fall:false};best=score}
   }
@@ -16004,6 +16135,14 @@ function cutBell(q){
  }
  return false
 }
+// Check each crossed tile, including platforms created or destroyed during the warning.
+function fallToSurface(b,offset,speed=b.speed){
+ for(let remaining=speed;remaining>0;remaining-=D){
+  b.y+=min(D,remaining);
+  if(hitWall(b.x,b.y+offset))return true
+ }
+ return false
+}
 function stepBells(fx){
  for(const b of fx.bells){
   if(b.spent)continue;
@@ -16012,8 +16151,7 @@ function stepBells(fx){
   if(b.shiver>0){b.shiver--;continue}
   b.dy=min(15,b.dy+(material(b.x,b.y)===WATER?.085:.6));
   if(material(b.x,b.y)===WATER)b.dy*=.82;
-  b.y+=b.dy;
-  if(!hitWall(b.x,b.y+16)&&!foes.some(m=>m.hp&&!m.transformed&&sep(m,b)<(m.r||20)+12)&&sep(hero,b)>32)continue;
+  if(!fallToSurface(b,16,b.dy)&&!foes.some(m=>m.hp&&!m.transformed&&sep(m,b)<(m.r||20)+12)&&sep(hero,b)>32)continue;
   b.spent=true;fx.bellHits++;b.crash=frame;
   const x=b.x,y=b.y;
   blastDamage(x,y,107,22,'stone');shake=max(shake,6);
@@ -16574,7 +16712,8 @@ function seedMechanisms(){
     if(b.x<65||b.x>MW-65||material(b.x,b.y)!==0||!clearance(b.x,b.y,26))continue;
     if(bags.some(q=>sep(q,b)<80)||vents.some(q=>sep(q,b)<75)||run.relics.some(q=>sep(q,b)<88)||wild.sites.some(q=>sep(q,b)<88)||sep(run.shop,b)<100)continue;
     const sky=escapeLine(b.x,b.y,-PI/2,290,13);
-    const penalty=(s===side?0:37)+abs(dx-173)*.44+abs(depth-h)*.45+(sight(a,b)?0:300)+
+    const occupied=foes.some(m=>sep(m,b)<(m.r||19)+35)||wild.vessels.some(v=>sep(v,b)<58)||fruit.some(v=>sep(v,b)<55);
+    const penalty=(occupied?1000:0)+(s===side?0:37)+abs(dx-173)*.44+abs(depth-h)*.45+(sight(a,b)?0:300)+
      (chapter===2?0:max(0,220-sky)*.95+(sky<160?180:0))+(dx<76?99:0);
     if(penalty<score){dest=b;score=penalty}
    }
@@ -17130,7 +17269,7 @@ function pilotKeys(e){
  const c=e.code;
  if(pilot.hall){
   if(SINGLE_ZONE<0&&['ArrowLeft','ArrowRight'].includes(c)){e.preventDefault();chooseJourney((pilot.start+(c==='ArrowRight'?1:3))%4);document.activeElement.blur()}
-  if(c==='Enter'&&e.target.tagName!=='BUTTON'&&!e.repeat){e.preventDefault();playEntry('mine')}
+  if(c==='Enter'&&e.target.tagName!=='BUTTON'&&!e.repeat&&pilot.ready){e.preventDefault();tide.enter(false)}
   if(c==='Space'&&e.target.tagName!=='BUTTON')e.preventDefault();
   return true
  }
@@ -17243,7 +17382,9 @@ function finaleArt(m){
 function pilotLoop(now){
  framePeriod+=.12*(min(28,now-last)-framePeriod);
  acc+=max(0,min(84,now-last));last=now;
- if(pilot.hall){
+ if(tide.live){
+  tide.loop()
+ }else if(pilot.hall){
   if(!document.hidden&&(!pilot.titleAt||now-pilot.titleAt>31.8)){
    coverScene(now);pilot.titleAt=now
   }
@@ -17270,6 +17411,7 @@ async function startPilot(){
  $('chainCheck').onchange=e=>{pilot.chain=e.target.checked;if(!pilot.chain)fightFx().core=null};
  $('scoreLevel').oninput=e=>orchestra.level=e.target.value/100;
  canvas.addEventListener('wheel',e=>{
+  if(tide.live){tide.wheel(e);return}
   if(lockedGame()||performance.now()-pilot.scroll<190)return;
   e.preventDefault();pilot.scroll=performance.now();select(1-active)
  },{passive:false});
@@ -17278,10 +17420,11 @@ async function startPilot(){
  newJourney();reset();
  coverScene(0);
  for(const id of ['playMine','playHart','playPractice'])$(id).disabled=false;
- setupJourney();pilot.ready=true;
+ setupJourney();pilot.ready=true;tide.attach();
  if(touch)$('hallKeys').textContent='横屏游玩　·　左侧移动　·　右侧施法';
  const opts=new URL(location.href).searchParams;
- if(opts.has('boss'))playEntry('hart');
+ if(opts.has('tide'))tide.enter(opts.get('tide')==='free');
+ else if(opts.has('boss'))playEntry('hart');
  else if(opts.has('practice'))playEntry('court');
  else if(opts.has('seed'))playEntry('mine');
  requestAnimationFrame(pilotLoop)

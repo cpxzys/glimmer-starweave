@@ -1,8 +1,8 @@
 {
   "name": "glimmer-starweave",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "微光之境 · 星织｜四境攀升，四关单文件离线完整版",
+  "description": "微光之境 · 星织｜法印万象、三十二重境、万象法潮与四境攀升，离线单文件",
   "scripts": {
     "build": "node build.mjs",
     "check": "node build.mjs --check",
